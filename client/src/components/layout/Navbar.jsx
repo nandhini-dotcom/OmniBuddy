@@ -3,6 +3,7 @@ import { Link, NavLink } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import Logo from "../common/Logo.jsx";
 import ThemeToggle from "../common/ThemeToggle.jsx";
+import useAuth from "../../hooks/useAuth.js";
 
 const links = [
   { to: "/", label: "Home", end: true },
@@ -23,6 +24,7 @@ const mobileLinkClass = ({ isActive }) =>
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
+  const { user, loading } = useAuth();
   const closeMenu = () => setOpen(false);
 
   return (
@@ -42,12 +44,21 @@ export default function Navbar() {
         {/* Desktop actions */}
         <div className="hidden items-center gap-2 md:flex">
           <ThemeToggle />
-          <Link to="/login" className="btn btn-ghost">
-            Log in
-          </Link>
-          <Link to="/register" className="btn btn-primary">
-            Get started
-          </Link>
+          {!loading &&
+            (user ? (
+              <Link to="/dashboard" className="btn btn-primary">
+                Dashboard
+              </Link>
+            ) : (
+              <>
+                <Link to="/login" className="btn btn-ghost">
+                  Log in
+                </Link>
+                <Link to="/register" className="btn btn-primary">
+                  Get started
+                </Link>
+              </>
+            ))}
         </div>
 
         {/* Mobile actions */}
@@ -81,14 +92,24 @@ export default function Navbar() {
                 {link.label}
               </NavLink>
             ))}
-            <div className="grid grid-cols-2 gap-3 pt-3">
-              <Link to="/login" onClick={closeMenu} className="btn btn-outline">
-                Log in
-              </Link>
-              <Link to="/register" onClick={closeMenu} className="btn btn-primary">
-                Get started
-              </Link>
-            </div>
+
+            {!loading &&
+              (user ? (
+                <div className="pt-3">
+                  <Link to="/dashboard" onClick={closeMenu} className="btn btn-primary w-full">
+                    Dashboard
+                  </Link>
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-3 pt-3">
+                  <Link to="/login" onClick={closeMenu} className="btn btn-outline">
+                    Log in
+                  </Link>
+                  <Link to="/register" onClick={closeMenu} className="btn btn-primary">
+                    Get started
+                  </Link>
+                </div>
+              ))}
           </div>
         </div>
       )}

@@ -1,60 +1,52 @@
 import { Routes, Route } from "react-router-dom";
 import PublicLayout from "../layouts/PublicLayout.jsx";
+import AuthLayout from "../layouts/AuthLayout.jsx";
 import DashboardLayout from "../layouts/DashboardLayout.jsx";
+import ProtectedRoute from "./ProtectedRoute.jsx";
+import GuestRoute from "./GuestRoute.jsx";
 import Landing from "../pages/public/Landing.jsx";
 import ComingSoon from "../pages/public/ComingSoon.jsx";
 import NotFound from "../pages/public/NotFound.jsx";
 import SystemCheck from "../pages/public/SystemCheck.jsx";
-import DashboardPreview from "../pages/user/DashboardPreview.jsx";
+import Login from "../pages/auth/Login.jsx";
+import Register from "../pages/auth/Register.jsx";
+import ForgotPassword from "../pages/auth/ForgotPassword.jsx";
+import ResetPassword from "../pages/auth/ResetPassword.jsx";
+import DashboardHome from "../pages/user/DashboardHome.jsx";
+import Profile from "../pages/user/Profile.jsx";
+import Settings from "../pages/user/Settings.jsx";
+import ChatHistory from "../pages/user/ChatHistory.jsx";
+import ConversationView from "../pages/user/ConversationView.jsx";
 import { flatNavItems } from "../utils/navigation.js";
 
-// Pages that are not built yet. Each shows a clear "planned" notice.
+// Public pages that are not built yet. Each shows a clear "planned" notice.
 const publicPlaceholders = [
   {
     path: "about",
     title: "About OmniBuddy",
     description: "Our story and mission page is on the way.",
-    phase: "After Phase 2",
+    phase: "A later phase",
   },
   {
     path: "features",
     title: "Features",
     description: "A detailed tour of every OmniBuddy feature is on the way.",
-    phase: "After Phase 2",
+    phase: "A later phase",
   },
   {
     path: "pricing",
     title: "Pricing",
     description: "Plans will be displayed here. Real payments are not planned initially.",
-    phase: "After Phase 2",
-  },
-  {
-    path: "login",
-    title: "Log in",
-    description: "Secure login is built in Phase 3.",
-    phase: "Phase 3",
-  },
-  {
-    path: "register",
-    title: "Create your account",
-    description: "Registration is built in Phase 3.",
-    phase: "Phase 3",
-  },
-  {
-    path: "forgot-password",
-    title: "Forgot password",
-    description: "Password recovery is built in Phase 3.",
-    phase: "Phase 3",
-  },
-  {
-    path: "reset-password",
-    title: "Reset password",
-    description: "Password reset is built in Phase 3.",
-    phase: "Phase 3",
+    phase: "A later phase",
   },
 ];
 
-const dashboardPlaceholders = flatNavItems.filter((item) => item.to !== "/dashboard");
+// Dashboard pages that are built. Everything else in the menu is still a placeholder.
+const builtDashboardPaths = ["/dashboard", "/dashboard/history", "/dashboard/profile", "/dashboard/settings"];
+
+const dashboardPlaceholders = flatNavItems.filter(
+  (item) => !builtDashboardPaths.includes(item.to)
+);
 
 export default function AppRoutes() {
   return (
@@ -78,24 +70,44 @@ export default function AppRoutes() {
         <Route path="*" element={<NotFound />} />
       </Route>
 
-      {/* User dashboard: sidebar + topbar (login protection comes in Phase 3) */}
-      <Route path="/dashboard" element={<DashboardLayout />}>
-        <Route index element={<DashboardPreview />} />
-        {dashboardPlaceholders.map((item) => (
-          <Route
-            key={item.to}
-            path={item.to.replace("/dashboard/", "")}
-            element={
-              <ComingSoon
-                title={item.label}
-                description={item.description}
-                phase={item.phase}
-                backTo="/dashboard"
-                backLabel="Back to dashboard"
-              />
-            }
-          />
-        ))}
+      {/* Login and register pages */}
+      <Route element={<AuthLayout />}>
+        {/* Logged-in users are sent to the dashboard instead */}
+        <Route element={<GuestRoute />}>
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+        </Route>
+
+        {/* Always reachable, even when logged in */}
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
+      </Route>
+
+      {/* User dashboard: only for logged-in users */}
+      <Route element={<ProtectedRoute />}>
+        <Route path="/dashboard" element={<DashboardLayout />}>
+          <Route index element={<DashboardHome />} />
+          <Route path="history" element={<ChatHistory />} />
+          <Route path="history/:id" element={<ConversationView />} />
+          <Route path="profile" element={<Profile />} />
+          <Route path="settings" element={<Settings />} />
+
+          {dashboardPlaceholders.map((item) => (
+            <Route
+              key={item.to}
+              path={item.to.replace("/dashboard/", "")}
+              element={
+                <ComingSoon
+                  title={item.label}
+                  description={item.description}
+                  phase={item.phase}
+                  backTo="/dashboard"
+                  backLabel="Back to dashboard"
+                />
+              }
+            />
+          ))}
+        </Route>
       </Route>
 
       {/* Phase 1 system check, kept for testing */}

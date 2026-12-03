@@ -1,11 +1,18 @@
 import { useLocation } from "react-router-dom";
 import { Menu } from "lucide-react";
 import ThemeToggle from "../common/ThemeToggle.jsx";
+import useAuth from "../../hooks/useAuth.js";
 import { flatNavItems } from "../../utils/navigation.js";
+import { getFirstName, getInitials } from "../../utils/user.js";
 
 export default function DashboardTopbar({ onMenuClick }) {
   const { pathname } = useLocation();
-  const current = flatNavItems.find((item) => item.to === pathname);
+  const { user } = useAuth();
+
+  // Longest matching menu item wins, so /dashboard/history/abc shows "Chat History"
+  const current = flatNavItems
+    .filter((item) => !item.end && (pathname === item.to || pathname.startsWith(`${item.to}/`)))
+    .sort((a, b) => b.to.length - a.to.length)[0];
   const title = current ? current.label : "Dashboard";
 
   return (
@@ -22,9 +29,21 @@ export default function DashboardTopbar({ onMenuClick }) {
         <h1 className="text-lg font-semibold text-ink">{title}</h1>
       </div>
 
-      <div className="flex items-center gap-2">
-        <span className="badge hidden sm:inline-flex">Preview mode</span>
+      <div className="flex items-center gap-3">
         <ThemeToggle />
+        {user && (
+          <div className="flex items-center gap-2.5">
+            <span className="hidden text-sm font-medium text-ink sm:block">
+              {getFirstName(user.name)}
+            </span>
+            <span
+              title={user.email}
+              className="grid h-10 w-10 place-items-center rounded-full bg-linear-to-br from-indigo-500 to-fuchsia-500 text-sm font-bold text-white"
+            >
+              {getInitials(user.name)}
+            </span>
+          </div>
+        )}
       </div>
     </header>
   );

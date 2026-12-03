@@ -1,0 +1,24 @@
+// Importing every model here makes sure MongoDB creates all collections and indexes at startup.
+import User from "./User.js";
+import Conversation from "./Conversation.js";
+import Message from "./Message.js";
+import Reminder from "./Reminder.js";
+import Memory from "./Memory.js";
+import ConnectedPlatform from "./ConnectedPlatform.js";
+import PlatformIdentity from "./PlatformIdentity.js";
+import AdminLog from "./AdminLog.js";
+import SupportRequest from "./SupportRequest.js";
+import WebhookEvent from "./WebhookEvent.js";
+
+export {
+  User,
+  Conversation,
+  Message,
+  Reminder,
+  Memory,
+  ConnectedPlatform,
+  PlatformIdentity,
+  AdminLog,
+  SupportRequest,
+  WebhookEvent,
+};

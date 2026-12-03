@@ -1,34 +1,55 @@
-import env from "./config/env.js"; // must stay first: loads .env
+import env from "./config/env.js"; // must stay first: loads and checks .env
+import mongoose from "mongoose";
+import "./models/index.js"; // registers every model so collections and indexes get created
 import app from "./app.js";
+import { connectDB } from "./config/db.js";
 
-const server = app.listen(env.port, () => {
-  console.log("=====================================");
-  console.log(" OmniBuddy AI Server is running");
-  console.log(` Environment : ${env.nodeEnv}`);
-  console.log(` URL         : http://localhost:${env.port}`);
-  console.log(` Health check: http://localhost:${env.port}/api/health`);
-  console.log("=====================================");
-});
-
-server.on("error", (error) => {
-  if (error.code === "EADDRINUSE") {
+const startServer = async () => {
+  try {
+    await connectDB();
+  } catch (error) {
+    console.error("\n[db] Could not connect to MongoDB:", error.message);
     console.error(
-      `Port ${env.port} is already in use. Close the other program or change PORT in server/.env`
+      "    Check MONGODB_URI in server/.env, that MongoDB is running (local),\n" +
+        "    or that your IP is allowed and the password is correct (Atlas).\n"
     );
-  } else {
-    console.error("Server failed to start:", error.message);
+    process.exit(1);
   }
-  process.exit(1);
-});
 
-const shutdown = (signal) => {
-  console.log(`\n${signal} received. Shutting down...`);
-  server.close(() => process.exit(0));
+  const server = app.listen(env.port, () => {
+    console.log("=====================================");
+    console.log(" OmniBuddy AI Server is running");
+    console.log(` Environment : ${env.nodeEnv}`);
+    console.log(` URL         : http://localhost:${env.port}`);
+    console.log(` Health check: http://localhost:${env.port}/api/health`);
+    console.log("=====================================");
+  });
+
+  server.on("error", (error) => {
+    if (error.code === "EADDRINUSE") {
+      console.error(
+        `Port ${env.port} is already in use. Close the other program or change PORT in server/.env`
+      );
+    } else {
+      console.error("Server failed to start:", error.message);
+    }
+    process.exit(1);
+  });
+
+  const shutdown = (signal) => {
+    console.log(`\n${signal} received. Shutting down...`);
+    server.close(async () => {
+      await mongoose.connection.close();
+      process.exit(0);
+    });
+  };
+
+  process.on("SIGINT", () => shutdown("SIGINT"));
+  process.on("SIGTERM", () => shutdown("SIGTERM"));
 };
-
-process.on("SIGINT", () => shutdown("SIGINT"));
-process.on("SIGTERM", () => shutdown("SIGTERM"));
 
 process.on("unhandledRejection", (reason) => {
   console.error("Unhandled promise rejection:", reason);
 });
+
+startServer();
