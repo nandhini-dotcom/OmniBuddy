@@ -23,6 +23,7 @@
     "jsonwebtoken": "^9.0.3",
     "mongodb": "^7.9.1",
     "mongoose": "^9.13.2",
+    "nodemailer": "^10.6.6",
     "zod": "^3.25.76"
   }
 }

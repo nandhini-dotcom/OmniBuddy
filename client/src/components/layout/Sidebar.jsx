@@ -1,7 +1,10 @@
-import { NavLink } from "react-router-dom";
-import { ArrowLeft, X } from "lucide-react";
+import { NavLink, useNavigate } from "react-router-dom";
+import { ArrowLeft, LogOut, X } from "lucide-react";
 import Logo from "../common/Logo.jsx";
+import useAuth from "../../hooks/useAuth.js";
+import useToast from "../../hooks/useToast.js";
 import { navGroups } from "../../utils/navigation.js";
+import { getInitials } from "../../utils/user.js";
 
 const itemClass = ({ isActive }) =>
   `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
@@ -9,9 +12,19 @@ const itemClass = ({ isActive }) =>
   }`;
 
 export default function Sidebar({ open, onClose }) {
+  const { user, logout } = useAuth();
+  const toast = useToast();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    onClose();
+    await logout();
+    toast.success("You have been logged out.");
+    navigate("/login", { replace: true });
+  };
+
   return (
     <>
-      {/* Dark overlay behind the drawer (mobile and tablet only) */}
       <div
         onClick={onClose}
         aria-hidden="true"
@@ -32,7 +45,7 @@ export default function Sidebar({ open, onClose }) {
             type="button"
             onClick={onClose}
             aria-label="Close sidebar menu"
-            className="grid h-9 w-9 place-items-center rounded-lg text-ink-soft transition hover:bg-surface-2 hover:text-ink lg:hidden"
+            className="grid h-9 w-9 place-items-center rounded-lg text-ink-soft hover:bg-surface-2 lg:hidden"
           >
             <X className="h-5 w-5" />
           </button>
@@ -62,14 +75,28 @@ export default function Sidebar({ open, onClose }) {
         </nav>
 
         <div className="shrink-0 space-y-3 border-t border-line p-4">
-          <div className="rounded-xl bg-surface-2 p-3 text-xs leading-relaxed text-ink-soft">
-            <span className="font-semibold text-ink">Preview mode.</span> Login and your profile
-            arrive in Phase 3.
+          {user && (
+            <div className="flex items-center gap-3 rounded-xl bg-surface-2 p-3">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-linear-to-br from-indigo-500 to-fuchsia-500 text-sm font-bold text-white">
+                {getInitials(user.name)}
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold text-ink">{user.name}</p>
+                <p className="truncate text-xs text-ink-soft">{user.email}</p>
+              </div>
+            </div>
+          )}
+
+          <div className="grid grid-cols-2 gap-2">
+            <NavLink to="/" className="btn btn-outline">
+              <ArrowLeft className="h-4 w-4" />
+              Website
+            </NavLink>
+            <button type="button" onClick={handleLogout} className="btn btn-outline">
+              <LogOut className="h-4 w-4" />
+              Log out
+            </button>
           </div>
-          <NavLink to="/" className="btn btn-outline w-full">
-            <ArrowLeft className="h-4 w-4" />
-            Back to website
-          </NavLink>
         </div>
       </aside>
     </>

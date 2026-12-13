@@ -66,6 +66,28 @@ const defaultBaseUrls = {
   anthropic: "https://api.anthropic.com",
 };
 
+// ---------- Email settings ----------
+const smtpHost = (process.env.SMTP_HOST || "").trim();
+const smtpUser = (process.env.SMTP_USER || "").trim();
+// Google shows App Passwords with spaces. We remove them.
+const smtpPass = (process.env.SMTP_PASS || "").replace(/\s+/g, "");
+const smtpPort = positiveInt("SMTP_PORT", 465);
+
+// Email is ON only when host, user and password are all filled in.
+const emailFilled = [smtpHost, smtpUser, smtpPass].filter(Boolean).length;
+if (emailFilled > 0 && emailFilled < 3) {
+  configError(
+    "Email settings are incomplete. Fill in SMTP_HOST, SMTP_USER and SMTP_PASS in server/.env,\n" +
+      "or leave all three empty to use development mode (reset links print in the terminal)."
+  );
+}
+const emailEnabled = emailFilled === 3;
+
+const smtpSecure =
+  process.env.SMTP_SECURE !== undefined && process.env.SMTP_SECURE.trim() !== ""
+    ? process.env.SMTP_SECURE.trim().toLowerCase() === "true"
+    : smtpPort === 465;
+
 const env = {
   nodeEnv,
   isProduction: nodeEnv === "production",
@@ -85,6 +107,15 @@ const env = {
     maxContextMessages: positiveInt("AI_MAX_CONTEXT_MESSAGES", 20),
     maxOutputTokens: positiveInt("AI_MAX_OUTPUT_TOKENS", 1024),
     timeoutMs: positiveInt("AI_TIMEOUT_MS", 60000),
+  },
+  email: {
+    enabled: emailEnabled,
+    host: smtpHost,
+    port: smtpPort,
+    secure: smtpSecure,
+    user: smtpUser,
+    pass: smtpPass,
+    from: (process.env.EMAIL_FROM || "").trim() || (smtpUser ? `OmniBuddy <${smtpUser}>` : ""),
   },
 };
 

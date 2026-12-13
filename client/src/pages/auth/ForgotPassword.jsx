@@ -48,12 +48,9 @@ export default function ForgotPassword() {
           password reset link has been sent. The link works for 30 minutes.
         </p>
 
-        {import.meta.env.DEV && (
-          <p className="mt-4 rounded-xl bg-surface-2 p-3 text-left text-xs leading-relaxed text-ink-soft">
-            <span className="font-semibold text-ink">Development mode:</span> no email is sent. The
-            reset link is printed in the terminal where your server is running.
-          </p>
-        )}
+                <p className="mt-4 rounded-xl bg-surface-2 p-3 text-left text-xs leading-relaxed text-ink-soft">
+          Nothing in your inbox? Check your spam folder. The link only works once.
+        </p>
 
         <Link to="/login" className="btn btn-outline mt-6">
           <ArrowLeft className="h-4 w-4" />

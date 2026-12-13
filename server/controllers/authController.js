@@ -81,14 +81,14 @@ export const forgotPassword = asyncHandler(async (req, res) => {
 
     const resetUrl = `${env.clientUrl}/reset-password?token=${token}`;
 
-    try {
-      await sendPasswordResetEmail({ to: user.email, resetUrl });
-    } catch (error) {
-      user.passwordResetTokenHash = undefined;
-      user.passwordResetExpires = undefined;
-      await user.save({ validateBeforeSave: false });
+        // Not awaited on purpose: the reply takes the same time for every email address.
+    sendPasswordResetEmail({ to: user.email, resetUrl }).catch(async (error) => {
       console.error("[auth] Could not send password reset email:", error.message);
-    }
+      await User.updateOne(
+        { _id: user._id },
+        { $unset: { passwordResetTokenHash: 1, passwordResetExpires: 1 } }
+      );
+    });
   }
 
   // Same answer whether or not the email exists (prevents account guessing)
