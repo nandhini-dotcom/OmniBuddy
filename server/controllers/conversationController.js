@@ -4,7 +4,11 @@ import AppError from "../utils/AppError.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import { escapeRegex } from "../utils/escapeRegex.js";
 import { serializeConversation, serializeMessage } from "../utils/serializers.js";
-import { DEFAULT_CONVERSATION_TITLE } from "../config/constants.js";
+import {
+  handleUserMessage,
+  regenerateReply,
+  isConversationBusy,
+} from "../services/chatService.js";
 
 // Finds a conversation ONLY if it belongs to the logged-in user.
 // Someone else's conversation looks exactly like one that does not exist.
@@ -15,13 +19,6 @@ const findOwnedConversation = async (req) => {
   });
   if (!conversation) throw new AppError("Conversation not found.", 404);
   return conversation;
-};
-
-// "  Explain   Java in Tamil ... " -> a short single-line title
-const makeTitle = (text) => {
-  const clean = text.replace(/\s+/g, " ").trim();
-  const characters = Array.from(clean);
-  return characters.length > 50 ? `${characters.slice(0, 50).join("").trim()}...` : clean;
 };
 
 // GET /api/conversations?page=1&limit=10&search=java
@@ -87,6 +84,10 @@ export const renameConversation = asyncHandler(async (req, res) => {
 
 // DELETE /api/conversations/:id
 export const deleteConversation = asyncHandler(async (req, res) => {
+  if (isConversationBusy(req.params.id)) {
+    throw new AppError("OmniBuddy is still answering. Please wait a moment and try again.", 409);
+  }
+
   const conversation = await Conversation.findOneAndDelete({
     _id: req.params.id,
     user: req.user._id,
@@ -124,35 +125,38 @@ export const listMessages = asyncHandler(async (req, res) => {
   });
 });
 
-// POST /api/conversations/:id/messages
-// Phase 4: this only SAVES the user's message. Phase 5 adds the AI reply.
-export const addMessage = asyncHandler(async (req, res) => {
-  const conversation = await findOwnedConversation(req);
-  const { content } = req.body;
+const sendReplyResult = async (res, conversationId, result, statusCode) => {
+  const updated = await Conversation.findById(conversationId);
 
-  const message = await Message.create({
-    conversation: conversation._id,
-    user: req.user._id,
-    role: "user",
-    content,
-    platform: "web",
-  });
-
-  const update = {
-    $set: { lastMessageAt: message.createdAt },
-    $inc: { messageCount: 1 },
-  };
-  // The first message names the conversation
-  if (conversation.title === DEFAULT_CONVERSATION_TITLE && conversation.messageCount === 0) {
-    update.$set.title = makeTitle(content);
-  }
-  await Conversation.updateOne({ _id: conversation._id }, update);
-
-  const updated = await Conversation.findById(conversation._id);
-
-  res.status(201).json({
+  res.status(statusCode).json({
     success: true,
-    message: serializeMessage(message),
+    userMessage: result.userMessage ? serializeMessage(result.userMessage) : null,
+    assistantMessage: result.assistantMessage ? serializeMessage(result.assistantMessage) : null,
+    // If the AI failed, the message is still saved and this explains what happened.
+    aiError: result.aiError || null,
     conversation: serializeConversation(updated),
   });
+};
+
+// POST /api/conversations/:id/messages
+// Saves the user's message, asks the AI, saves the answer.
+export const addMessage = asyncHandler(async (req, res) => {
+  const conversation = await findOwnedConversation(req);
+
+  const result = await handleUserMessage({
+    user: req.user,
+    conversation,
+    content: req.body.content,
+  });
+
+  await sendReplyResult(res, conversation._id, result, 201);
+});
+
+// POST /api/conversations/:id/regenerate
+export const regenerate = asyncHandler(async (req, res) => {
+  const conversation = await findOwnedConversation(req);
+
+  const result = await regenerateReply({ user: req.user, conversation });
+
+  await sendReplyResult(res, conversation._id, result, 200);
 });

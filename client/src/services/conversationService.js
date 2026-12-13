@@ -1,5 +1,8 @@
 import api from "./api.js";
 
+// AI answers can take a while, so these two requests get a longer time limit.
+const AI_TIMEOUT_MS = 90000;
+
 export const listConversations = async ({ page = 1, limit = 10, search = "" } = {}) => {
   const params = { page, limit };
   if (search) params.search = search;
@@ -34,7 +37,18 @@ export const listMessages = async (id, { before, limit = 30 } = {}) => {
   return data;
 };
 
+// Returns { userMessage, assistantMessage, aiError, conversation }
 export const addMessage = async (id, content) => {
-  const { data } = await api.post(`/conversations/${id}/messages`, { content });
+  const { data } = await api.post(
+    `/conversations/${id}/messages`,
+    { content },
+    { timeout: AI_TIMEOUT_MS }
+  );
+  return data;
+};
+
+// Returns { assistantMessage, aiError, conversation }
+export const regenerateReply = async (id) => {
+  const { data } = await api.post(`/conversations/${id}/regenerate`, {}, { timeout: AI_TIMEOUT_MS });
   return data;
 };

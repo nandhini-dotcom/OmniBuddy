@@ -82,7 +82,7 @@ export default function ChatHistory() {
     setCreating(true);
     try {
       const data = await createConversation();
-      navigate(`/dashboard/history/${data.conversation.id}`);
+      navigate(`/dashboard/chat/${data.conversation.id}`);
     } catch (err) {
       toast.error(getErrorMessage(err));
       setCreating(false);
@@ -236,7 +236,7 @@ export default function ChatHistory() {
               ) : (
                 <>
                   <Link
-                    to={`/dashboard/history/${conversation.id}`}
+                    to={`/dashboard/chat/${conversation.id}`}
                     className="flex min-w-0 flex-1 items-center gap-3 rounded-lg p-1"
                   >
                     <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand">

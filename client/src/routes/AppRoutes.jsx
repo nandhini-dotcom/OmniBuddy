@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate, useParams } from "react-router-dom";
 import PublicLayout from "../layouts/PublicLayout.jsx";
 import AuthLayout from "../layouts/AuthLayout.jsx";
 import DashboardLayout from "../layouts/DashboardLayout.jsx";
@@ -13,10 +13,10 @@ import Register from "../pages/auth/Register.jsx";
 import ForgotPassword from "../pages/auth/ForgotPassword.jsx";
 import ResetPassword from "../pages/auth/ResetPassword.jsx";
 import DashboardHome from "../pages/user/DashboardHome.jsx";
+import Chat from "../pages/user/Chat.jsx";
 import Profile from "../pages/user/Profile.jsx";
 import Settings from "../pages/user/Settings.jsx";
 import ChatHistory from "../pages/user/ChatHistory.jsx";
-import ConversationView from "../pages/user/ConversationView.jsx";
 import { flatNavItems } from "../utils/navigation.js";
 
 // Public pages that are not built yet. Each shows a clear "planned" notice.
@@ -42,11 +42,23 @@ const publicPlaceholders = [
 ];
 
 // Dashboard pages that are built. Everything else in the menu is still a placeholder.
-const builtDashboardPaths = ["/dashboard", "/dashboard/history", "/dashboard/profile", "/dashboard/settings"];
+const builtDashboardPaths = [
+  "/dashboard",
+  "/dashboard/chat",
+  "/dashboard/history",
+  "/dashboard/profile",
+  "/dashboard/settings",
+];
 
 const dashboardPlaceholders = flatNavItems.filter(
   (item) => !builtDashboardPaths.includes(item.to)
 );
+
+// Old Phase 4 links (/dashboard/history/<id>) now open the chat page.
+function HistoryRedirect() {
+  const { id } = useParams();
+  return <Navigate to={`/dashboard/chat/${id}`} replace />;
+}
 
 export default function AppRoutes() {
   return (
@@ -87,8 +99,9 @@ export default function AppRoutes() {
       <Route element={<ProtectedRoute />}>
         <Route path="/dashboard" element={<DashboardLayout />}>
           <Route index element={<DashboardHome />} />
+          <Route path="chat/:id?" element={<Chat />} />
           <Route path="history" element={<ChatHistory />} />
-          <Route path="history/:id" element={<ConversationView />} />
+          <Route path="history/:id" element={<HistoryRedirect />} />
           <Route path="profile" element={<Profile />} />
           <Route path="settings" element={<Settings />} />
 

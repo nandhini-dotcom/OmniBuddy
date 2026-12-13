@@ -8,6 +8,8 @@ export const getHealth = (req, res) => {
     status: "running",
     environment: env.nodeEnv,
     database: isDbConnected() ? "connected" : "disconnected",
+    // Only the provider name and mode are shown. Never keys or model names.
+    ai: { provider: env.ai.provider, mode: env.ai.mode },
     uptimeSeconds: Math.round(process.uptime()),
     timestamp: new Date().toISOString(),
   });

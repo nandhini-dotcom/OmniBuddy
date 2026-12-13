@@ -7,10 +7,12 @@ import {
   deleteConversation,
   listMessages,
   addMessage,
+  regenerate,
 } from "../controllers/conversationController.js";
 import { protect } from "../middleware/auth.js";
 import validate from "../middleware/validate.js";
 import validateObjectId from "../middleware/validateObjectId.js";
+import { aiLimiter } from "../middleware/rateLimiters.js";
 import {
   createConversationSchema,
   renameConversationSchema,
@@ -37,6 +39,13 @@ router.get(
   validate(listMessagesQuerySchema, "query"),
   listMessages
 );
-router.post("/:id/messages", validateObjectId(), validate(addMessageSchema), addMessage);
+router.post(
+  "/:id/messages",
+  validateObjectId(),
+  aiLimiter,
+  validate(addMessageSchema),
+  addMessage
+);
+router.post("/:id/regenerate", validateObjectId(), aiLimiter, regenerate);
 
 export default router;

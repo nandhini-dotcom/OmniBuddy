@@ -16,5 +16,6 @@ export const serializeMessage = (message) => ({
   role: message.role,
   content: message.content,
   platform: message.platform,
+  isSimulated: message.aiModel === "mock",
   createdAt: message.createdAt,
 });

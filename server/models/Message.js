@@ -19,7 +19,8 @@ const messageSchema = new mongoose.Schema(
     platform: { type: String, enum: PLATFORMS, default: "web" },
     // Platform message ID (WhatsApp, Telegram, Instagram). Used to ignore duplicate webhooks.
     externalMessageId: { type: String, trim: true, maxlength: 200 },
-    model: { type: String, trim: true, maxlength: 100 }, // AI model name, filled in Phase 5
+    // Which AI model wrote this reply. "mock" means a simulated development reply.
+    aiModel: { type: String, trim: true, maxlength: 100 },
   },
   { timestamps: { createdAt: true, updatedAt: false } }
 );

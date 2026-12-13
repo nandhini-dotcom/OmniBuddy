@@ -19,6 +19,11 @@ const required = (name) => {
   return value.trim();
 };
 
+const positiveInt = (name, fallback) => {
+  const value = Number(process.env[name]);
+  return Number.isInteger(value) && value > 0 ? value : fallback;
+};
+
 const nodeEnv = process.env.NODE_ENV || "development";
 
 const jwtSecret = required("JWT_SECRET");
@@ -30,6 +35,37 @@ if (jwtSecret.length < 32 || jwtSecret.startsWith("PASTE_")) {
   );
 }
 
+// ---------- AI settings ----------
+const AI_PROVIDERS = ["mock", "openai", "anthropic"];
+const aiProvider = (process.env.AI_PROVIDER || "mock").trim().toLowerCase();
+if (!AI_PROVIDERS.includes(aiProvider)) {
+  configError(`AI_PROVIDER must be one of: ${AI_PROVIDERS.join(", ")}.`);
+}
+
+const aiApiKey = (process.env.AI_API_KEY || "").trim();
+const aiModel = (process.env.AI_MODEL || "").trim();
+
+if (aiProvider !== "mock") {
+  if (!aiApiKey || aiApiKey.startsWith("PASTE_")) {
+    configError(
+      `AI_PROVIDER is "${aiProvider}" but AI_API_KEY is not set in server/.env.\n` +
+        "Add your key, or set AI_PROVIDER=mock to keep using simulated replies."
+    );
+  }
+  if (!aiModel) {
+    configError(
+      `AI_PROVIDER is "${aiProvider}" but AI_MODEL is not set in server/.env.\n` +
+        "Copy a model name from your provider's documentation."
+    );
+  }
+}
+
+const defaultBaseUrls = {
+  mock: "",
+  openai: "https://api.openai.com/v1",
+  anthropic: "https://api.anthropic.com",
+};
+
 const env = {
   nodeEnv,
   isProduction: nodeEnv === "production",
@@ -40,6 +76,16 @@ const env = {
   jwtExpiresDays: Number(process.env.JWT_EXPIRES_DAYS) || 7,
   bcryptRounds: Number(process.env.BCRYPT_ROUNDS) || 12,
   cookieName: "omnibuddy_token",
+  ai: {
+    provider: aiProvider,
+    mode: aiProvider === "mock" ? "mock" : "live",
+    apiKey: aiApiKey,
+    model: aiProvider === "mock" ? "mock" : aiModel,
+    baseUrl: (process.env.AI_BASE_URL || defaultBaseUrls[aiProvider]).trim().replace(/\/+$/, ""),
+    maxContextMessages: positiveInt("AI_MAX_CONTEXT_MESSAGES", 20),
+    maxOutputTokens: positiveInt("AI_MAX_OUTPUT_TOKENS", 1024),
+    timeoutMs: positiveInt("AI_TIMEOUT_MS", 60000),
+  },
 };
 
 export default env;
