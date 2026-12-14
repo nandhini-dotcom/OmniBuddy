@@ -8,8 +8,8 @@ export const getHealth = (req, res) => {
     status: "running",
     environment: env.nodeEnv,
     database: isDbConnected() ? "connected" : "disconnected",
-    // Only modes are shown. Never keys, passwords or addresses.
-    ai: { provider: env.ai.provider, mode: env.ai.mode },
+    // Only names and modes are shown. Never keys, models, passwords or addresses.
+    ai: { mode: env.ai.mode, providers: env.ai.providers.map((item) => item.id) },
     email: { mode: env.email.enabled ? "smtp" : "development" },
     uptimeSeconds: Math.round(process.uptime()),
     timestamp: new Date().toISOString(),

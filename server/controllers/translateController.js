@@ -6,7 +6,10 @@ import { AiError } from "../services/ai/http.js";
 // The text is NOT stored anywhere.
 export const translate = asyncHandler(async (req, res) => {
   try {
-    const result = await translateText(req.body);
+    const result = await translateText({
+      ...req.body,
+      preferred: req.user.aiProvider || "auto",
+    });
     res.json({
       success: true,
       translation: result.translation,

@@ -1,21 +1,18 @@
-import env from "../../../config/env.js";
 import { AiError, postJson } from "../http.js";
 
-export const generateWithAnthropic = async ({ system, messages, maxTokens }) => {
-  const { ai } = env;
-
-  const data = await postJson(`${ai.baseUrl}/v1/messages`, {
+export const generateWithAnthropic = async ({ config, system, messages, maxTokens, timeoutMs }) => {
+  const data = await postJson(`${config.baseUrl}/v1/messages`, {
     headers: {
-      "x-api-key": ai.apiKey,
+      "x-api-key": config.apiKey,
       "anthropic-version": "2023-06-01",
     },
     body: {
-      model: ai.model,
-      max_tokens: maxTokens || ai.maxOutputTokens,
+      model: config.model,
+      max_tokens: maxTokens,
       system,
       messages,
     },
-    timeoutMs: ai.timeoutMs,
+    timeoutMs,
   });
 
   const text = (data?.content || [])

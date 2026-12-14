@@ -103,6 +103,7 @@ const createReply = async ({ user, conversation, platform, replacing = null }) =
       content: reply.content,
       platform,
       aiModel: reply.model,
+      aiProvider: reply.provider,
     });
 
     if (replacing) {

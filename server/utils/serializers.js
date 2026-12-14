@@ -1,4 +1,11 @@
+import env from "../config/env.js";
+
 // The only shapes of data sent to the browser. Internal fields never leave the server.
+
+const providerLabel = (id) => {
+  if (!id) return null;
+  return env.ai.providers.find((provider) => provider.id === id)?.label || id;
+};
 
 export const serializeConversation = (conversation) => ({
   id: conversation._id.toString(),
@@ -16,7 +23,8 @@ export const serializeMessage = (message) => ({
   role: message.role,
   content: message.content,
   platform: message.platform,
-  isSimulated: message.aiModel === "mock",
+  isSimulated: message.aiProvider === "mock" || message.aiModel === "mock",
+  providerLabel: message.role === "assistant" ? providerLabel(message.aiProvider) : null,
   createdAt: message.createdAt,
 });
 

@@ -24,6 +24,8 @@ const userSchema = new mongoose.Schema(
     preferredLanguage: { type: String, default: "en", trim: true, maxlength: 10 },
     timezone: { type: String, default: "UTC", trim: true, maxlength: 64 },
     memoryEnabled: { type: Boolean, default: true },
+    // "auto" = fallback order. Otherwise the id of one provider, for example "claude".
+    aiProvider: { type: String, default: "auto", trim: true, maxlength: 32 },
     lastLoginAt: { type: Date },
     passwordChangedAt: { type: Date },
     passwordResetTokenHash: { type: String, select: false },
@@ -44,6 +46,7 @@ userSchema.methods.toPublic = function toPublic() {
     preferredLanguage: this.preferredLanguage,
     timezone: this.timezone,
     memoryEnabled: this.memoryEnabled,
+    aiProvider: this.aiProvider || "auto",
     createdAt: this.createdAt,
   };
 };

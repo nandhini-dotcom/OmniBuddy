@@ -1,3 +1,4 @@
+import AiProviderSelect from "../../components/common/AiProviderSelect.jsx";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
@@ -368,6 +369,7 @@ export default function Chat() {
         </div>
 
         <div className="flex shrink-0 items-center gap-1">
+                    <AiProviderSelect className="mr-1" />
           {conversation && !editing && (
             <>
               <button

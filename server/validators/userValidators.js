@@ -1,4 +1,5 @@
 import { z } from "zod";
+import env from "../config/env.js";
 import { LANGUAGE_CODES } from "../config/constants.js";
 
 const isValidTimeZone = (value) => {
@@ -38,6 +39,17 @@ export const updateProfileSchema = z
       .optional(),
     memoryEnabled: z
       .boolean({ invalid_type_error: "Memory setting must be true or false" })
+      .optional(),
+    // "auto" or the id of a provider that is configured on this server
+    aiProvider: z
+      .string()
+      .trim()
+      .min(1, "Choose an AI")
+      .max(32, "Choose an AI")
+      .refine(
+        (value) => value === "auto" || env.ai.providers.some((provider) => provider.id === value),
+        "Choose an available AI"
+      )
       .optional(),
   })
   .refine((data) => Object.keys(data).length > 0, {

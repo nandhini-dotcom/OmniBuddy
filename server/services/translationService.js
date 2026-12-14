@@ -27,7 +27,7 @@ const buildTranslationPrompt = ({ sourceLanguage, targetLanguage }) => {
   ].join("\n");
 };
 
-export const translateText = async ({ text, sourceLanguage, targetLanguage }) => {
+export const translateText = async ({ text, sourceLanguage, targetLanguage, preferred = "auto" }) => {
   // DEVELOPMENT MODE: we never fake a translation.
   if (env.ai.mode === "mock") {
     return { translation: `[Simulated, not translated] ${text}`, simulated: true };
@@ -37,6 +37,7 @@ export const translateText = async ({ text, sourceLanguage, targetLanguage }) =>
     system: buildTranslationPrompt({ sourceLanguage, targetLanguage }),
     messages: [{ role: "user", content: text }],
     maxTokens: MAX_TRANSLATION_TOKENS,
+    preferred,
   });
 
   return { translation: result.content, simulated: false };

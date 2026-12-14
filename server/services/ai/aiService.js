@@ -6,12 +6,21 @@ import { generateWithOpenAI } from "./providers/openaiProvider.js";
 import { generateWithAnthropic } from "./providers/anthropicProvider.js";
 
 const MAX_REPLY_CHARS = 20000;
+// All attempts together stay below the browser's 90 second limit
+const TOTAL_TIME_BUDGET_MS = 85000;
+// A provider that just failed is skipped for this long (Auto mode only)
+const COOLDOWN_MS = 60 * 1000;
 
-const providers = {
+const generators = {
   mock: generateWithMock,
   openai: generateWithOpenAI,
   anthropic: generateWithAnthropic,
 };
+
+// provider id -> time until which it is skipped
+const downUntil = new Map();
+
+const findProvider = (id) => env.ai.providers.find((provider) => provider.id === id) || null;
 
 // AI providers need turns that alternate user/assistant and start with "user".
 export const normalizeHistory = (history) => {
@@ -32,12 +41,26 @@ export const normalizeHistory = (history) => {
   return result;
 };
 
+// Decides which providers to try, and in which order.
+const buildOrder = (preferred) => {
+  // A specific choice uses ONLY that provider. We never switch companies behind the user's back.
+  if (preferred && preferred !== "auto") {
+    const chosen = findProvider(preferred);
+    if (chosen) return { order: [chosen], explicit: true };
+    // The chosen provider was removed from .env: fall back to Auto
+  }
+
+  const now = Date.now();
+  const healthy = env.ai.providers.filter((provider) => (downUntil.get(provider.id) || 0) <= now);
+  return { order: healthy.length > 0 ? healthy : env.ai.providers, explicit: false };
+};
+
 /**
  * The general function. Every AI feature (chat, translation, later documents
  * and images) goes through here, so there is only one AI integration.
- * maxTokens is optional and overrides AI_MAX_OUTPUT_TOKENS for this request.
+ * preferred: "auto" or one provider id. maxTokens overrides AI_MAX_OUTPUT_TOKENS.
  */
-export const generateText = async ({ system, messages, maxTokens }) => {
+export const generateText = async ({ system, messages, maxTokens, preferred = "auto" }) => {
   const clean = normalizeHistory(messages);
 
   if (clean.length === 0 || clean[clean.length - 1].role !== "user") {
@@ -47,16 +70,64 @@ export const generateText = async ({ system, messages, maxTokens }) => {
     );
   }
 
-  const generate = providers[env.ai.provider];
-  const text = await generate({ system, messages: clean, maxTokens });
+  const { order, explicit } = buildOrder(preferred);
+  const timeoutMs =
+    order.length > 1
+      ? Math.min(env.ai.timeoutMs, Math.floor(TOTAL_TIME_BUDGET_MS / order.length))
+      : env.ai.timeoutMs;
 
-  return { content: text.slice(0, MAX_REPLY_CHARS), model: env.ai.model };
+  let lastError = null;
+
+  for (const provider of order) {
+    try {
+      const text = await generators[provider.type]({
+        config: provider,
+        system,
+        messages: clean,
+        maxTokens: maxTokens || env.ai.maxOutputTokens,
+        timeoutMs,
+      });
+
+      downUntil.delete(provider.id);
+
+      return {
+        content: text.slice(0, MAX_REPLY_CHARS),
+        model: provider.model,
+        provider: provider.id,
+        providerLabel: provider.label,
+        fellBack: provider !== order[0],
+      };
+    } catch (error) {
+      if (!(error instanceof AiError)) throw error;
+
+      lastError = error;
+      console.error(`[ai] ${provider.label} failed: ${error.logDetail || error.message}`);
+      if (!explicit) downUntil.set(provider.id, Date.now() + COOLDOWN_MS);
+
+      if (provider !== order[order.length - 1]) {
+        console.warn("[ai] Trying the next AI...");
+      }
+    }
+  }
+
+  if (order.length > 1) {
+    throw new AiError(
+      "None of the AI services could answer right now. Please try again in a moment.",
+      "All providers failed"
+    );
+  }
+  throw lastError;
 };
 
 /**
  * Chat reply. Used by the website now, and by Telegram, WhatsApp and Instagram later.
  * history = [{ role: "user" | "assistant", content: "..." }, ...] oldest first
  * memories = ["short note", ...] saved and approved by this user
+ * The user's own AI choice (user.aiProvider) decides between Auto and a specific provider.
  */
 export const generateAiReply = ({ user, history, memories = [] }) =>
-  generateText({ system: buildSystemPrompt(user, memories), messages: history });
+  generateText({
+    system: buildSystemPrompt(user, memories),
+    messages: history,
+    preferred: user.aiProvider || "auto",
+  });

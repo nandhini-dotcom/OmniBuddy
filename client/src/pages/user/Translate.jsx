@@ -1,3 +1,4 @@
+import AiProviderSelect from "../../components/common/AiProviderSelect.jsx";
 import { useEffect, useState } from "react";
 import { ArrowLeftRight, Copy, Info, Languages, Loader2 } from "lucide-react";
 import FormAlert from "../../components/common/FormAlert.jsx";
@@ -127,6 +128,7 @@ export default function Translate() {
 
       <form onSubmit={handleSubmit} noValidate className="card space-y-4 p-4 sm:p-6">
         <FormAlert message={formError} />
+                <AiProviderSelect />
 
         <div className="flex flex-wrap gap-2">
           {QUICK_PAIRS.map((pair) => (
