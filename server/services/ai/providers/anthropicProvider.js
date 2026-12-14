@@ -1,7 +1,7 @@
 import env from "../../../config/env.js";
 import { AiError, postJson } from "../http.js";
 
-export const generateWithAnthropic = async ({ system, messages }) => {
+export const generateWithAnthropic = async ({ system, messages, maxTokens }) => {
   const { ai } = env;
 
   const data = await postJson(`${ai.baseUrl}/v1/messages`, {
@@ -11,7 +11,7 @@ export const generateWithAnthropic = async ({ system, messages }) => {
     },
     body: {
       model: ai.model,
-      max_tokens: ai.maxOutputTokens,
+      max_tokens: maxTokens || ai.maxOutputTokens,
       system,
       messages,
     },

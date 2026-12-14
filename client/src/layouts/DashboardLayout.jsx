@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Outlet } from "react-router-dom";
 import Sidebar from "../components/layout/Sidebar.jsx";
 import DashboardTopbar from "../components/layout/DashboardTopbar.jsx";
+import ReminderAlerts from "../components/dashboard/ReminderAlerts.jsx";
 
 export default function DashboardLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -26,6 +27,9 @@ export default function DashboardLayout() {
           <Outlet />
         </main>
       </div>
+
+      {/* Shows an alert when a reminder is due, on any dashboard page */}
+      <ReminderAlerts />
     </div>
   );
 }

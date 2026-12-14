@@ -5,6 +5,7 @@ import AppError from "../utils/AppError.js";
 import { DEFAULT_CONVERSATION_TITLE } from "../config/constants.js";
 import { generateAiReply } from "./ai/aiService.js";
 import { AiError } from "./ai/http.js";
+import { getMemoriesForPrompt } from "./memoryService.js";
 
 // Total characters of history sent to the AI (keeps cost under control)
 const MAX_CONTEXT_CHARS = 30000;
@@ -92,7 +93,8 @@ const createReply = async ({ user, conversation, platform, replacing = null }) =
       conversation,
       excludeId: replacing ? replacing._id : null,
     });
-    const reply = await generateAiReply({ user, history });
+        const memories = await getMemoriesForPrompt(user);
+    const reply = await generateAiReply({ user, history, memories });
 
     const assistantMessage = await Message.create({
       conversation: conversation._id,

@@ -19,3 +19,22 @@ export const serializeMessage = (message) => ({
   isSimulated: message.aiModel === "mock",
   createdAt: message.createdAt,
 });
+
+export const serializeReminder = (reminder) => ({
+  id: reminder._id.toString(),
+  title: reminder.title,
+  notes: reminder.notes || "",
+  remindAt: reminder.remindAt,
+  timezone: reminder.timezone,
+  status: reminder.status,
+  notifiedAt: reminder.notifiedAt || null,
+  createdAt: reminder.createdAt,
+});
+
+export const serializeMemory = (memory) => ({
+  id: memory._id.toString(),
+  content: memory.content,
+  category: memory.category,
+  source: memory.source,
+  createdAt: memory.createdAt,
+});
