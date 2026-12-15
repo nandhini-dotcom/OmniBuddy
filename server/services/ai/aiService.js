@@ -125,9 +125,9 @@ export const generateText = async ({ system, messages, maxTokens, preferred = "a
  * memories = ["short note", ...] saved and approved by this user
  * The user's own AI choice (user.aiProvider) decides between Auto and a specific provider.
  */
-export const generateAiReply = ({ user, history, memories = [] }) =>
-  generateText({
-    system: buildSystemPrompt(user, memories),
+export const generateAiReply = ({ user, history, memories = [], attachedDocument = null }) =>
+    generateText({
+    system: buildSystemPrompt(user, memories, attachedDocument),   
     messages: history,
     preferred: user.aiProvider || "auto",
   });

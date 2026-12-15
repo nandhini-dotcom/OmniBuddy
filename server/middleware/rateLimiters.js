@@ -10,6 +10,8 @@ const createLimiter = ({ windowMs, limit, message, keyGenerator }) =>
     ...(keyGenerator ? { keyGenerator } : {}),
   });
 
+const perUser = (req) => (req.user ? String(req.user._id) : "anonymous");
+
 // Applies to every /api request
 export const apiLimiter = createLimiter({
   windowMs: 15 * 60 * 1000,
@@ -29,5 +31,13 @@ export const aiLimiter = createLimiter({
   windowMs: 60 * 1000,
   limit: 12,
   message: "You are sending messages too quickly. Please wait a minute and try again.",
-  keyGenerator: (req) => (req.user ? String(req.user._id) : "anonymous"),
+  keyGenerator: perUser,
+});
+
+// Limits file uploads per logged-in user
+export const uploadLimiter = createLimiter({
+  windowMs: 10 * 60 * 1000,
+  limit: 15,
+  message: "Too many uploads. Please wait a few minutes and try again.",
+  keyGenerator: perUser,
 });

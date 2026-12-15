@@ -1,4 +1,5 @@
 import env from "../config/env.js";
+import { DOCUMENT_LIMITS } from "../config/documents.js";
 
 // The only shapes of data sent to the browser. Internal fields never leave the server.
 
@@ -15,6 +16,9 @@ export const serializeConversation = (conversation) => ({
   lastMessageAt: conversation.lastMessageAt,
   createdAt: conversation.createdAt,
   updatedAt: conversation.updatedAt,
+  document: conversation.document
+    ? { id: conversation.document.toString(), name: conversation.documentName || "Document" }
+    : null,
 });
 
 export const serializeMessage = (message) => ({
@@ -45,4 +49,16 @@ export const serializeMemory = (memory) => ({
   category: memory.category,
   source: memory.source,
   createdAt: memory.createdAt,
+});
+
+export const serializeDocument = (document) => ({
+  id: document._id.toString(),
+  name: document.name,
+  extension: document.extension,
+  sizeBytes: document.sizeBytes,
+  pageCount: document.pageCount ?? null,
+  charCount: document.charCount,
+  wasCut: Boolean(document.wasCut),
+  cutForAi: document.charCount > DOCUMENT_LIMITS.promptChars,
+  createdAt: document.createdAt,
 });

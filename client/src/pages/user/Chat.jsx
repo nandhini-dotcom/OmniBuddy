@@ -12,6 +12,7 @@ import {
   RefreshCw,
   Sparkles,
   Trash2,
+  FileText,
   X,
 } from "lucide-react";
 import ConfirmDialog from "../../components/common/ConfirmDialog.jsx";
@@ -410,7 +411,15 @@ export default function Chat() {
           </p>
         </div>
       )}
-
+            {conversation?.document && (
+        <div className="card mb-3 flex shrink-0 items-center gap-3 p-3">
+          <FileText className="h-5 w-5 shrink-0 text-brand" />
+          <p className="min-w-0 truncate text-sm text-ink-soft">
+            Chatting about{" "}
+            <span className="font-semibold text-ink">{conversation.document.name}</span>
+          </p>
+        </div>
+      )}
       {loadError && (
         <div className="mb-3 shrink-0">
           <FormAlert message={loadError} />
@@ -495,6 +504,15 @@ export default function Chat() {
               {pendingMessage && <MessageBubble message={pendingMessage} />}
 
               {busy && <TypingIndicator />}
+                            {!busy && !aiError && !loading && id && lastMessage && lastMessage.role === "user" && (
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface-2 px-4 py-3 text-sm text-ink-soft">
+                  <span>This message has no answer yet.</span>
+                  <button type="button" onClick={handleRegenerate} className="btn btn-outline">
+                    <RefreshCw className="h-4 w-4" />
+                    Get an answer
+                  </button>
+                </div>
+              )}
 
               {aiError && !busy && (
                 <div

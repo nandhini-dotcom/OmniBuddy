@@ -6,6 +6,7 @@ import { DEFAULT_CONVERSATION_TITLE } from "../config/constants.js";
 import { generateAiReply } from "./ai/aiService.js";
 import { AiError } from "./ai/http.js";
 import { getMemoriesForPrompt } from "./memoryService.js";
+import { getDocumentForConversation } from "./documentService.js";
 
 // Total characters of history sent to the AI (keeps cost under control)
 const MAX_CONTEXT_CHARS = 30000;
@@ -94,8 +95,8 @@ const createReply = async ({ user, conversation, platform, replacing = null }) =
       excludeId: replacing ? replacing._id : null,
     });
         const memories = await getMemoriesForPrompt(user);
-    const reply = await generateAiReply({ user, history, memories });
-
+    const attachedDocument = await getDocumentForConversation({ user, conversation });
+    const reply = await generateAiReply({ user, history, memories, attachedDocument });
     const assistantMessage = await Message.create({
       conversation: conversation._id,
       user: user._id,

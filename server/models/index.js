@@ -4,6 +4,7 @@ import Conversation from "./Conversation.js";
 import Message from "./Message.js";
 import Reminder from "./Reminder.js";
 import Memory from "./Memory.js";
+import UserDocument from "./UserDocument.js";
 import ConnectedPlatform from "./ConnectedPlatform.js";
 import PlatformIdentity from "./PlatformIdentity.js";
 import AdminLog from "./AdminLog.js";
@@ -16,6 +17,7 @@ export {
   Message,
   Reminder,
   Memory,
+  UserDocument,
   ConnectedPlatform,
   PlatformIdentity,
   AdminLog,
