@@ -1,6 +1,6 @@
 // Keep these in sync with server/config/documents.js
 export const DOCUMENT_EXTENSIONS = ["pdf", "docx", "txt", "md"];
-export const MAX_FILE_BYTES = 5 * 1024 * 1024;
+export const MAX_FILE_BYTES = 25 * 1024 * 1024;
 
 export const getFileExtension = (name = "") => {
   const index = name.lastIndexOf(".");

@@ -36,14 +36,14 @@ const ACTIONS = [
   { key: "chat", label: "Ask questions", icon: MessageSquare },
 ];
 
-const validateFile = (file) => {
+const validateFile = (file, maxBytes) => {
   const extension = getFileExtension(file.name);
   if (!DOCUMENT_EXTENSIONS.includes(extension)) {
     return "Unsupported file type. Upload a PDF, Word (.docx), .txt or .md file.";
   }
   if (file.size === 0) return "The file is empty.";
-  if (file.size > MAX_FILE_BYTES) {
-    return `The file is too large. The limit is ${formatBytes(MAX_FILE_BYTES)}.`;
+  if (file.size > maxBytes) {
+    return `The file is too large. The limit is ${formatBytes(maxBytes)}.`;
   }
   return "";
 };
@@ -112,7 +112,7 @@ export default function Documents() {
       return;
     }
 
-    const problem = validateFile(file);
+    const problem = validateFile(file, limits.maxFileBytes);
     if (problem) {
       setUploadError(problem);
       return;

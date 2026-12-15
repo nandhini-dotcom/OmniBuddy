@@ -13,7 +13,7 @@ export const uploadDocument = async (file, onProgress) => {
 
   const { data } = await api.post("/documents", form, {
     headers: { "Content-Type": "multipart/form-data" },
-    timeout: 120000,
+    timeout: 300000,
     onUploadProgress: (event) => {
       if (onProgress && event.total) {
         onProgress(Math.round((event.loaded * 100) / event.total));
