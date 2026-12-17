@@ -1,5 +1,23 @@
 import { AiError, postJson } from "../http.js";
 
+// Plain text message, or images followed by text (the Claude style)
+const toAnthropicMessage = (message) => {
+  if (!message.images || message.images.length === 0) {
+    return { role: message.role, content: message.content };
+  }
+
+  return {
+    role: message.role,
+    content: [
+      ...message.images.map((image) => ({
+        type: "image",
+        source: { type: "base64", media_type: image.mimeType, data: image.data },
+      })),
+      { type: "text", text: message.content },
+    ],
+  };
+};
+
 export const generateWithAnthropic = async ({ config, system, messages, maxTokens, timeoutMs }) => {
   const data = await postJson(`${config.baseUrl}/v1/messages`, {
     headers: {
@@ -10,7 +28,7 @@ export const generateWithAnthropic = async ({ config, system, messages, maxToken
       model: config.model,
       max_tokens: maxTokens,
       system,
-      messages,
+      messages: messages.map(toAnthropicMessage),
     },
     timeoutMs,
   });

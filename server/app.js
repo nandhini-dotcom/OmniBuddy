@@ -12,6 +12,7 @@ import reminderRoutes from "./routes/reminderRoutes.js";
 import memoryRoutes from "./routes/memoryRoutes.js";
 import aiRoutes from "./routes/aiRoutes.js";
 import documentRoutes from "./routes/documentRoutes.js";
+import imageRoutes from "./routes/imageRoutes.js";
 import { apiLimiter } from "./middleware/rateLimiters.js";
 import notFound from "./middleware/notFound.js";
 import errorHandler from "./middleware/errorHandler.js";
@@ -50,6 +51,7 @@ app.use("/api/reminders", reminderRoutes);
 app.use("/api/memories", memoryRoutes);
 app.use("/api/ai", aiRoutes);
 app.use("/api/documents", documentRoutes);
+app.use("/api/images", imageRoutes);
 
 // Must come AFTER all routes
 app.use(notFound);

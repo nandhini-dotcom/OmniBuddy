@@ -1,5 +1,23 @@
 import { AiError, postJson } from "../http.js";
 
+// Plain text message, or text plus images (the OpenAI style, also used by Gemini)
+const toOpenAIMessage = (message) => {
+  if (!message.images || message.images.length === 0) {
+    return { role: message.role, content: message.content };
+  }
+
+  return {
+    role: message.role,
+    content: [
+      { type: "text", text: message.content },
+      ...message.images.map((image) => ({
+        type: "image_url",
+        image_url: { url: `data:${image.mimeType};base64,${image.data}` },
+      })),
+    ],
+  };
+};
+
 // Works with OpenAI, Gemini and any OpenAI-compatible service.
 export const generateWithOpenAI = async ({ config, system, messages, maxTokens, timeoutMs }) => {
   // A local service (like Ollama) may not need a key
@@ -10,7 +28,7 @@ export const generateWithOpenAI = async ({ config, system, messages, maxTokens, 
     body: {
       model: config.model,
       [config.tokenParam]: maxTokens,
-      messages: [{ role: "system", content: system }, ...messages],
+      messages: [{ role: "system", content: system }, ...messages.map(toOpenAIMessage)],
     },
     timeoutMs,
   });

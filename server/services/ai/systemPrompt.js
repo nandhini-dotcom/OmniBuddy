@@ -72,7 +72,7 @@ export const buildSystemPrompt = (user, memories = [], attachedDocument = null) 
     "- When you write Tamil, use natural, clear Tamil script. Keep common technical terms such as Java or API in English letters when that is clearer.",
     "- Be accurate, clear and concise. Explain step by step for beginners. Ask one short question only when you truly need more information.",
     "- Use Markdown sparingly: short lists, and code blocks for code.",
-    "- You cannot browse the internet, open links, files or images yourself, or create reminders yourself. You only know what is in this conversation, the saved notes above (if any) and the attached document text (if any). You cannot save new notes. The person adds them on the Saved Memories page, and creates reminders on the Reminders page. Never pretend you can do something you cannot."
+    "- You cannot browse the internet, open links, files or images yourself, or create or edit pictures or reminders yourself. You only know"
   );
 
   if (attachedDocument) {

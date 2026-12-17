@@ -1,6 +1,6 @@
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// DEVELOPMENT MODE: no real AI. This lets you test the whole chat screen for free.
+// DEVELOPMENT MODE: no real AI. This lets you test the whole app screens for free.
 export const generateWithMock = async ({ system = "", messages }) => {
   await sleep(700);
 
@@ -17,6 +17,12 @@ export const generateWithMock = async ({ system = "", messages }) => {
     ? `Document attached: "${documentMatch[1]}" (${documentMatch[2].length.toLocaleString()} characters read)`
     : "Document attached: none";
 
+  // Lets you check that an image really reaches the AI request
+  const image = lastUserMessage?.images?.[0];
+  const imageLine = image
+    ? `Image received: ${image.mimeType}, about ${Math.max(1, Math.round((image.data.length * 0.75) / 1024))} KB (it is NOT analysed in development mode)`
+    : "Image received: none";
+
   return [
     "**Development mode: no real AI is connected.**",
     "",
@@ -26,6 +32,8 @@ export const generateWithMock = async ({ system = "", messages }) => {
     "",
     documentLine,
     "",
-    "This reply is simulated by OmniBuddy's built-in test provider so you can try the chat screen. To get real answers, add an AI provider in `server/.env`, then restart the server.",
+    imageLine,
+    "",
+    "This reply is simulated by OmniBuddy's built-in test provider so you can try the screens. To get real answers, add an AI provider in `server/.env`, then restart the server.",
   ].join("\n");
 };

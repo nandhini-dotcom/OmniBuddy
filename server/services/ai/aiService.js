@@ -42,25 +42,52 @@ export const normalizeHistory = (history) => {
 };
 
 // Decides which providers to try, and in which order.
-const buildOrder = (preferred) => {
+// When the request contains an image, only providers that can read images are used.
+const buildOrder = (preferred, needsVision = false) => {
+  const pool = needsVision
+    ? env.ai.providers.filter((provider) => provider.vision)
+    : env.ai.providers;
+
+  if (pool.length === 0) {
+    throw new AiError(
+      "None of the connected AIs can read images. Connect Gemini, Claude or another image-capable AI.",
+      "No provider with vision support (check AI_<NAME>_VISION in server/.env)"
+    );
+  }
+
   // A specific choice uses ONLY that provider. We never switch companies behind the user's back.
   if (preferred && preferred !== "auto") {
-    const chosen = findProvider(preferred);
+    const chosen = pool.find((provider) => provider.id === preferred);
     if (chosen) return { order: [chosen], explicit: true };
+
+    const known = findProvider(preferred);
+    if (known && needsVision) {
+      throw new AiError(
+        `${known.label} cannot read images. Choose Auto or another AI.`,
+        `Chosen provider "${known.id}" has no vision support`
+      );
+    }
     // The chosen provider was removed from .env: fall back to Auto
   }
 
   const now = Date.now();
-  const healthy = env.ai.providers.filter((provider) => (downUntil.get(provider.id) || 0) <= now);
-  return { order: healthy.length > 0 ? healthy : env.ai.providers, explicit: false };
+  const healthy = pool.filter((provider) => (downUntil.get(provider.id) || 0) <= now);
+  return { order: healthy.length > 0 ? healthy : pool, explicit: false };
 };
 
 /**
- * The general function. Every AI feature (chat, translation, later documents
- * and images) goes through here, so there is only one AI integration.
+ * The general function. Every AI feature (chat, translation, documents, images)
+ * goes through here, so there is only one AI integration.
  * preferred: "auto" or one provider id. maxTokens overrides AI_MAX_OUTPUT_TOKENS.
+ * images: [{ mimeType, data (base64) }] attached to the LAST user message.
  */
-export const generateText = async ({ system, messages, maxTokens, preferred = "auto" }) => {
+export const generateText = async ({
+  system,
+  messages,
+  maxTokens,
+  preferred = "auto",
+  images = [],
+}) => {
   const clean = normalizeHistory(messages);
 
   if (clean.length === 0 || clean[clean.length - 1].role !== "user") {
@@ -70,7 +97,13 @@ export const generateText = async ({ system, messages, maxTokens, preferred = "a
     );
   }
 
-  const { order, explicit } = buildOrder(preferred);
+  const needsVision = images.length > 0;
+  if (needsVision) {
+    const lastIndex = clean.length - 1;
+    clean[lastIndex] = { ...clean[lastIndex], images };
+  }
+
+  const { order, explicit } = buildOrder(preferred, needsVision);
   const timeoutMs =
     order.length > 1
       ? Math.min(env.ai.timeoutMs, Math.floor(TOTAL_TIME_BUDGET_MS / order.length))
@@ -123,11 +156,12 @@ export const generateText = async ({ system, messages, maxTokens, preferred = "a
  * Chat reply. Used by the website now, and by Telegram, WhatsApp and Instagram later.
  * history = [{ role: "user" | "assistant", content: "..." }, ...] oldest first
  * memories = ["short note", ...] saved and approved by this user
+ * attachedDocument = { name, text, truncated } for document chats
  * The user's own AI choice (user.aiProvider) decides between Auto and a specific provider.
  */
 export const generateAiReply = ({ user, history, memories = [], attachedDocument = null }) =>
-    generateText({
-    system: buildSystemPrompt(user, memories, attachedDocument),   
+  generateText({
+    system: buildSystemPrompt(user, memories, attachedDocument),
     messages: history,
     preferred: user.aiProvider || "auto",
   });

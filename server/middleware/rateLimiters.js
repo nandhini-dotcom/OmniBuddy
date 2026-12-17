@@ -41,3 +41,9 @@ export const uploadLimiter = createLimiter({
   message: "Too many uploads. Please wait a few minutes and try again.",
   keyGenerator: perUser,
 });
+// Messaging platforms send webhooks from a few shared addresses
+export const webhookLimiter = createLimiter({
+  windowMs: 60 * 1000,
+  limit: 300,
+  message: "Too many webhook requests.",
+});

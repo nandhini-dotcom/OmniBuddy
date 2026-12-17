@@ -101,9 +101,14 @@ const buildProvider = (id, read) => {
     return { reason: `AI_${upper}_TOKEN_PARAM must be max_tokens or max_completion_tokens` };
   }
 
+    // Gemini, Claude and ChatGPT can read images. For other services set AI_<NAME>_VISION=true.
+  const visionSetting = read("VISION").toLowerCase();
+  const vision = visionSetting === "" ? Boolean(preset) : visionSetting === "true";
+
   return {
     provider: {
       id,
+      vision,
       type,
       label: read("LABEL").slice(0, 30) || preset?.label || capitalize(id),
       apiKey,
@@ -176,6 +181,7 @@ if (providers.length === 0) {
       model: "mock",
       baseUrl: "",
       tokenParam: "max_tokens",
+      vision: true,
     },
   ];
 }
@@ -212,6 +218,53 @@ const smtpSecure =
   process.env.SMTP_SECURE !== undefined && process.env.SMTP_SECURE.trim() !== ""
     ? process.env.SMTP_SECURE.trim().toLowerCase() === "true"
     : smtpPort === 465;
+   // ---------- Image Studio (create and edit pictures) ----------
+const studioProvider = (process.env.STUDIO_PROVIDER || "").trim().toLowerCase();
+let studio = { enabled: false, provider: "", apiKey: "", model: "", baseUrl: "", imageSize: "" };
+
+if (studioProvider) {
+  if (!["gemini", "openai"].includes(studioProvider)) {
+    console.warn("[studio] STUDIO_PROVIDER must be gemini or openai. Image Studio is turned off.");
+  } else {
+    // If there is no separate key, the key of the same company in AI_PROVIDERS is used
+    const apiKey = (
+      process.env.STUDIO_API_KEY ||
+      process.env[`AI_${studioProvider.toUpperCase()}_API_KEY`] ||
+      ""
+    ).trim();
+    const model = (process.env.STUDIO_MODEL || "").trim();
+    const baseUrl = (
+      process.env.STUDIO_BASE_URL ||
+      (studioProvider === "gemini"
+        ? "https://generativelanguage.googleapis.com/v1beta"
+        : "https://api.openai.com/v1")
+    )
+      .trim()
+      .replace(/\/+$/, "");
+
+    if (!apiKey || /^(PASTE_|your-)/i.test(apiKey)) {
+      console.warn("[studio] Turned off: no API key (set STUDIO_API_KEY or the AI_* key of the same company).");
+    } else if (!model) {
+      console.warn("[studio] Turned off: STUDIO_MODEL is empty.");
+    } else if (!baseUrl.startsWith("https://")) {
+      console.warn("[studio] Turned off: STUDIO_BASE_URL must start with https://");
+    } else {
+      studio = {
+        enabled: true,
+        provider: studioProvider,
+        apiKey,
+        model,
+        baseUrl,
+        imageSize: (process.env.STUDIO_IMAGE_SIZE || "").trim(),
+      };
+    }
+  }
+}
+console.log(
+  studio.enabled
+    ? `[studio] Image Studio is on (${studio.provider}).`
+    : "[studio] Image Studio is off."
+); 
 
 const env = {
   nodeEnv,
@@ -223,6 +276,7 @@ const env = {
   jwtExpiresDays: Number(process.env.JWT_EXPIRES_DAYS) || 7,
   bcryptRounds: Number(process.env.BCRYPT_ROUNDS) || 12,
   cookieName: "omnibuddy_token",
+    studio,
   ai: {
     mode: aiMode, // "live" or "mock"
     providers, // in fallback order

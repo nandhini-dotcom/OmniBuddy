@@ -21,6 +21,7 @@ import Translate from "../pages/user/Translate.jsx";
 import Reminders from "../pages/user/Reminders.jsx";
 import Memories from "../pages/user/Memories.jsx";
 import Documents from "../pages/user/Documents.jsx";
+import Images from "../pages/user/Images.jsx";
 import { flatNavItems } from "../utils/navigation.js";
 
 // Public pages that are not built yet. Each shows a clear "planned" notice.
@@ -51,6 +52,7 @@ const builtDashboardPaths = [
   "/dashboard/chat",
   "/dashboard/history",
   "/dashboard/documents",
+  "/dashboard/images",
   "/dashboard/translate",
   "/dashboard/reminders",
   "/dashboard/memories",
@@ -111,6 +113,7 @@ export default function AppRoutes() {
           <Route path="history" element={<ChatHistory />} />
           <Route path="history/:id" element={<HistoryRedirect />} />
           <Route path="documents" element={<Documents />} />
+          <Route path="images" element={<Images />} />
           <Route path="translate" element={<Translate />} />
           <Route path="reminders" element={<Reminders />} />
           <Route path="memories" element={<Memories />} />
