@@ -12,6 +12,8 @@ import reminderRoutes from "./routes/reminderRoutes.js";
 import memoryRoutes from "./routes/memoryRoutes.js";
 import aiRoutes from "./routes/aiRoutes.js";
 import documentRoutes from "./routes/documentRoutes.js";
+import platformRoutes from "./routes/platformRoutes.js";
+import webhookRoutes from "./routes/webhookRoutes.js";
 import imageRoutes from "./routes/imageRoutes.js";
 import { apiLimiter } from "./middleware/rateLimiters.js";
 import notFound from "./middleware/notFound.js";
@@ -37,7 +39,9 @@ app.use(
 app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
-
+// Webhooks from messaging platforms. They have their own security check and rate limit,
+// so they sit BEFORE the general API limiter.
+app.use("/api/webhooks", webhookRoutes);
 // Rate limit every API request
 app.use("/api", apiLimiter);
 
@@ -52,6 +56,7 @@ app.use("/api/memories", memoryRoutes);
 app.use("/api/ai", aiRoutes);
 app.use("/api/documents", documentRoutes);
 app.use("/api/images", imageRoutes);
+app.use("/api/platforms", platformRoutes);
 
 // Must come AFTER all routes
 app.use(notFound);

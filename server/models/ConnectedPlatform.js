@@ -17,11 +17,15 @@ const connectedPlatformSchema = new mongoose.Schema(
     displayName: { type: String, trim: true, maxlength: 100 },
     connectedAt: { type: Date },
     lastError: { type: String, trim: true, maxlength: 300 },
+    // One-time linking code. Only a hash is stored, and it is never sent to the browser.
+    linkCodeHash: { type: String, select: false },
+    linkCodeExpires: { type: Date, select: false },
   },
   { timestamps: true }
 );
 
 connectedPlatformSchema.index({ user: 1, platform: 1 }, { unique: true });
+connectedPlatformSchema.index({ linkCodeHash: 1 }, { sparse: true });
 
 const ConnectedPlatform =
   mongoose.models.ConnectedPlatform ||

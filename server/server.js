@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import "./models/index.js"; // registers every model so collections and indexes get created
 import app from "./app.js";
 import { connectDB } from "./config/db.js";
+import { startTelegram, stopTelegram } from "./integrations/telegram/telegramRunner.js";
 
 const startServer = async () => {
   try {
@@ -35,9 +36,11 @@ const startServer = async () => {
     }
     process.exit(1);
   });
-
+    // Starts the Telegram connector. It does nothing unless it is set up in server/.env
+  startTelegram().catch((error) => console.error(`[telegram] Could not start: ${error.message}`));
   const shutdown = (signal) => {
     console.log(`\n${signal} received. Shutting down...`);
+    stopTelegram();
     server.close(async () => {
       await mongoose.connection.close();
       process.exit(0);

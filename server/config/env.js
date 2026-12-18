@@ -265,6 +265,37 @@ console.log(
     ? `[studio] Image Studio is on (${studio.provider}).`
     : "[studio] Image Studio is off."
 ); 
+// ---------- Telegram connector ----------
+const telegramToken = (process.env.TELEGRAM_BOT_TOKEN || "").trim();
+const telegramMode =
+  (process.env.TELEGRAM_MODE || "").trim().toLowerCase() || (isProduction ? "webhook" : "polling");
+const telegramWebhookUrl = (process.env.TELEGRAM_WEBHOOK_URL || "").trim();
+const telegramWebhookSecret = (process.env.TELEGRAM_WEBHOOK_SECRET || "").trim();
+
+let telegramProblem = "";
+if (telegramToken) {
+  if (!/^\d{5,}:[A-Za-z0-9_-]{30,}$/.test(telegramToken)) {
+    telegramProblem = "TELEGRAM_BOT_TOKEN does not look like a real bot token (copy it again from BotFather).";
+  } else if (!["polling", "webhook"].includes(telegramMode)) {
+    telegramProblem = "TELEGRAM_MODE must be polling or webhook.";
+  } else if (telegramMode === "webhook") {
+    if (!telegramWebhookUrl.startsWith("https://")) {
+      telegramProblem = "Webhook mode needs TELEGRAM_WEBHOOK_URL starting with https://";
+    } else if (!/^[A-Za-z0-9_-]{16,256}$/.test(telegramWebhookSecret)) {
+      telegramProblem =
+        "Webhook mode needs TELEGRAM_WEBHOOK_SECRET (16 to 256 letters, numbers, _ or -).";
+    }
+  }
+}
+
+const telegram = {
+  enabled: Boolean(telegramToken) && !telegramProblem,
+  token: telegramToken,
+  mode: telegramMode,
+  webhookUrl: telegramWebhookUrl,
+  webhookSecret: telegramWebhookSecret,
+  problem: telegramProblem,
+};
 
 const env = {
   nodeEnv,
@@ -276,7 +307,8 @@ const env = {
   jwtExpiresDays: Number(process.env.JWT_EXPIRES_DAYS) || 7,
   bcryptRounds: Number(process.env.BCRYPT_ROUNDS) || 12,
   cookieName: "omnibuddy_token",
-    studio,
+  telegram,
+  studio,
   ai: {
     mode: aiMode, // "live" or "mock"
     providers, // in fallback order
