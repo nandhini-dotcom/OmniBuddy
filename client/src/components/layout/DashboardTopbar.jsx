@@ -1,6 +1,5 @@
-import { useLocation } from "react-router-dom";
-import { Menu } from "lucide-react";
-import ThemeToggle from "../common/ThemeToggle.jsx";
+import { Link, useLocation } from "react-router-dom";
+import { Menu, ShieldCheck } from "lucide-react";import ThemeToggle from "../common/ThemeToggle.jsx";
 import useAuth from "../../hooks/useAuth.js";
 import { flatNavItems } from "../../utils/navigation.js";
 import { getFirstName, getInitials } from "../../utils/user.js";
@@ -30,6 +29,12 @@ export default function DashboardTopbar({ onMenuClick }) {
       </div>
 
       <div className="flex items-center gap-3">
+                {user?.role === "admin" && (
+          <Link to="/admin" className="btn btn-outline" aria-label="Open the admin area">
+            <ShieldCheck className="h-4 w-4" />
+            <span className="hidden sm:inline">Admin</span>
+          </Link>
+        )}
         <ThemeToggle />
         {user && (
           <div className="flex items-center gap-2.5">

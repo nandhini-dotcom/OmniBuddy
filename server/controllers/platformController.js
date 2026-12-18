@@ -38,8 +38,8 @@ export const listPlatforms = asyncHandler(async (req, res) => {
     success: true,
     platforms: [
       telegram,
-      { id: "whatsapp", name: "WhatsApp", available: false, status: "not_connected", note: "Planned for Phase 8" },
-      { id: "instagram", name: "Instagram", available: false, status: "not_connected", note: "Planned for Phase 9" },
+      { id: "whatsapp", name: "WhatsApp", available: false, status: "not_connected", note: "Not available. WhatsApp's business terms do not allow general-purpose AI assistants." },
+      { id: "instagram", name: "Instagram", available: false, status: "not_connected", note: "Not available yet." },
     ],
   });
 });

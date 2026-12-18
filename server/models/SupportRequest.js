@@ -27,6 +27,10 @@ const supportRequestSchema = new mongoose.Schema(
       enum: ["open", "in_progress", "resolved", "closed"],
       default: "open",
     },
+    // The reply the person sees on their Help page
+    adminNote: { type: String, trim: true, maxlength: 1000 },
+    handledBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+    handledAt: { type: Date },
   },
   { timestamps: true }
 );

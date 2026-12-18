@@ -47,3 +47,18 @@ export const webhookLimiter = createLimiter({
   limit: 300,
   message: "Too many webhook requests.",
 });
+// Admin screens (generous, but still limited per administrator)
+export const adminLimiter = createLimiter({
+  windowMs: 60 * 1000,
+  limit: 120,
+  message: "Too many admin requests. Please wait a moment.",
+  keyGenerator: perUser,
+});
+
+// Help & Support messages
+export const supportLimiter = createLimiter({
+  windowMs: 60 * 60 * 1000,
+  limit: 5,
+  message: "You have sent several requests in a short time. Please try again later.",
+  keyGenerator: perUser,
+});

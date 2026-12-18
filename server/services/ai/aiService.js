@@ -165,3 +165,12 @@ export const generateAiReply = ({ user, history, memories = [], attachedDocument
     messages: history,
     preferred: user.aiProvider || "auto",
   });
+  // For the admin dashboard: which providers are being skipped right now after a failure
+export const getProviderStates = () =>
+  env.ai.providers.map((provider) => {
+    const until = downUntil.get(provider.id) || 0;
+    return {
+      id: provider.id,
+      coolingDownUntil: until > Date.now() ? new Date(until).toISOString() : null,
+    };
+  });

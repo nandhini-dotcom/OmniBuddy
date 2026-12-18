@@ -15,6 +15,9 @@ import documentRoutes from "./routes/documentRoutes.js";
 import platformRoutes from "./routes/platformRoutes.js";
 import webhookRoutes from "./routes/webhookRoutes.js";
 import imageRoutes from "./routes/imageRoutes.js";
+import adminRoutes from "./routes/adminRoutes.js";
+import supportRoutes from "./routes/supportRoutes.js";
+import featureGate from "./middleware/featureGate.js";
 import { apiLimiter } from "./middleware/rateLimiters.js";
 import notFound from "./middleware/notFound.js";
 import errorHandler from "./middleware/errorHandler.js";
@@ -45,6 +48,9 @@ app.use("/api/webhooks", webhookRoutes);
 // Rate limit every API request
 app.use("/api", apiLimiter);
 
+// Turns features off when an administrator has switched them off
+app.use("/api", featureGate);
+
 // Routes
 app.use("/api/health", healthRoutes);
 app.use("/api/auth", authRoutes);
@@ -56,6 +62,8 @@ app.use("/api/memories", memoryRoutes);
 app.use("/api/ai", aiRoutes);
 app.use("/api/documents", documentRoutes);
 app.use("/api/images", imageRoutes);
+app.use("/api/admin", adminRoutes);
+app.use("/api/support", supportRoutes);
 app.use("/api/platforms", platformRoutes);
 
 // Must come AFTER all routes

@@ -10,6 +10,7 @@ import PlatformIdentity from "./PlatformIdentity.js";
 import AdminLog from "./AdminLog.js";
 import SupportRequest from "./SupportRequest.js";
 import WebhookEvent from "./WebhookEvent.js";
+import Setting from "./Setting.js";
 
 export {
   User,
@@ -23,4 +24,5 @@ export {
   AdminLog,
   SupportRequest,
   WebhookEvent,
+  Setting,
 };

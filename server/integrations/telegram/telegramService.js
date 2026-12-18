@@ -9,6 +9,7 @@ import { redeemLinkCode, unlinkPlatform } from "../../services/platformLinkServi
 import { TelegramApiError, sendChatAction, sendMessage } from "./telegramApi.js";
 import { normalizeTelegramUpdate, parseCommand } from "./telegramNormalizer.js";
 import { splitMessage, toTelegramHtml } from "./telegramFormatter.js";
+import { getFeatureFlags } from "../../services/settingsService.js";
 
 const PLATFORM = "telegram";
 
@@ -81,6 +82,12 @@ const withTyping = async (chatId, task) => {
 
 const linkWithCode = async (message, code) => {
   const { chatId, userId, displayName, firstName } = message;
+  
+  // An administrator can switch the Telegram bot or the AI chat off
+  const flags = await getFeatureFlags();
+  if (!flags.telegram || !flags.chat) {
+    return sendPlain(chatId, "OmniBuddy is temporarily unavailable. Please try again later.");
+  }
 
   if (!code) {
     await sendPlain(chatId, "Please send the code from the OmniBuddy website, like this: /link YOURCODE");

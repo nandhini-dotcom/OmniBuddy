@@ -2,6 +2,7 @@ import { Routes, Route, Navigate, useParams } from "react-router-dom";
 import PublicLayout from "../layouts/PublicLayout.jsx";
 import AuthLayout from "../layouts/AuthLayout.jsx";
 import DashboardLayout from "../layouts/DashboardLayout.jsx";
+import AdminLayout from "../layouts/AdminLayout.jsx";
 import ProtectedRoute from "./ProtectedRoute.jsx";
 import GuestRoute from "./GuestRoute.jsx";
 import Landing from "../pages/public/Landing.jsx";
@@ -23,6 +24,16 @@ import Memories from "../pages/user/Memories.jsx";
 import Documents from "../pages/user/Documents.jsx";
 import Images from "../pages/user/Images.jsx";
 import Platforms from "../pages/user/Platforms.jsx";
+import Help from "../pages/user/Help.jsx";
+import AdminOverview from "../pages/admin/AdminOverview.jsx";
+import AdminUsers from "../pages/admin/AdminUsers.jsx";
+import AdminUsage from "../pages/admin/AdminUsage.jsx";
+import AdminPlatforms from "../pages/admin/AdminPlatforms.jsx";
+import AdminAI from "../pages/admin/AdminAI.jsx";
+import AdminFeatures from "../pages/admin/AdminFeatures.jsx";
+import AdminReports from "../pages/admin/AdminReports.jsx";
+import AdminHealth from "../pages/admin/AdminHealth.jsx";
+import AdminProfile from "../pages/admin/AdminProfile.jsx";
 import { flatNavItems } from "../utils/navigation.js";
 
 // Public pages that are not built yet. Each shows a clear "planned" notice.
@@ -47,19 +58,20 @@ const publicPlaceholders = [
   },
 ];
 
-// Dashboard pages that are built. Everything else in the menu is still a placeholder.
+// Dashboard pages that are built. Anything else in the menu is still a placeholder.
 const builtDashboardPaths = [
   "/dashboard",
   "/dashboard/chat",
   "/dashboard/history",
   "/dashboard/documents",
   "/dashboard/images",
-  "/dashboard/platforms",
   "/dashboard/translate",
   "/dashboard/reminders",
   "/dashboard/memories",
+  "/dashboard/platforms",
   "/dashboard/profile",
   "/dashboard/settings",
+  "/dashboard/help",
 ];
 
 const dashboardPlaceholders = flatNavItems.filter(
@@ -119,9 +131,10 @@ export default function AppRoutes() {
           <Route path="translate" element={<Translate />} />
           <Route path="reminders" element={<Reminders />} />
           <Route path="memories" element={<Memories />} />
-          <Route path="profile" element={<Profile />} />
           <Route path="platforms" element={<Platforms />} />
+          <Route path="profile" element={<Profile />} />
           <Route path="settings" element={<Settings />} />
+          <Route path="help" element={<Help />} />
 
           {dashboardPlaceholders.map((item) => (
             <Route
@@ -138,6 +151,21 @@ export default function AppRoutes() {
               }
             />
           ))}
+        </Route>
+      </Route>
+
+      {/* Administrator area: logged in AND role "admin". The server checks this again on every request. */}
+      <Route element={<ProtectedRoute roles={["admin"]} />}>
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route index element={<AdminOverview />} />
+          <Route path="users" element={<AdminUsers />} />
+          <Route path="usage" element={<AdminUsage />} />
+          <Route path="platforms" element={<AdminPlatforms />} />
+          <Route path="ai" element={<AdminAI />} />
+          <Route path="features" element={<AdminFeatures />} />
+          <Route path="reports" element={<AdminReports />} />
+          <Route path="health" element={<AdminHealth />} />
+          <Route path="profile" element={<AdminProfile />} />
         </Route>
       </Route>
 
