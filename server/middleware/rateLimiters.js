@@ -1,11 +1,12 @@
 import rateLimit from "express-rate-limit";
 
-const createLimiter = ({ windowMs, limit, message, keyGenerator }) =>
+const createLimiter = ({ windowMs, limit, message, keyGenerator, skipSuccessfulRequests = false }) =>
   rateLimit({
     windowMs,
     limit,
     standardHeaders: "draft-7",
     legacyHeaders: false,
+    skipSuccessfulRequests,
     message: { success: false, message },
     ...(keyGenerator ? { keyGenerator } : {}),
   });
@@ -19,11 +20,19 @@ export const apiLimiter = createLimiter({
   message: "Too many requests. Please try again in a few minutes.",
 });
 
-// Stricter limit for login, register and password reset (blocks password guessing)
+// Register, forgot password, reset password, password change, account deletion
 export const authLimiter = createLimiter({
   windowMs: 15 * 60 * 1000,
   limit: 30,
   message: "Too many attempts. Please wait 15 minutes and try again.",
+});
+
+// Login: only FAILED attempts count, so guessing passwords is slow but normal use is never blocked
+export const loginLimiter = createLimiter({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  skipSuccessfulRequests: true,
+  message: "Too many failed login attempts. Please wait 15 minutes and try again.",
 });
 
 // Limits AI requests per logged-in user (protects your AI bill)
@@ -41,12 +50,14 @@ export const uploadLimiter = createLimiter({
   message: "Too many uploads. Please wait a few minutes and try again.",
   keyGenerator: perUser,
 });
+
 // Messaging platforms send webhooks from a few shared addresses
 export const webhookLimiter = createLimiter({
   windowMs: 60 * 1000,
   limit: 300,
   message: "Too many webhook requests.",
 });
+
 // Admin screens (generous, but still limited per administrator)
 export const adminLimiter = createLimiter({
   windowMs: 60 * 1000,

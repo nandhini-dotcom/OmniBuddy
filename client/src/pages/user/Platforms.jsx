@@ -200,13 +200,24 @@ export default function Platforms() {
                   </p>
                 </div>
 
-                <ol className="list-decimal space-y-1 pl-5 text-sm text-ink-soft">
+                <ol className="list-decimal space-y-2 pl-5 text-sm text-ink-soft">
                   <li>
-                    Tap <span className="font-medium text-ink">Open Telegram</span>, then press Start
-                    in the chat.
+                    <span className="font-medium text-ink">Log in to Telegram first.</span> Use the
+                    Telegram app, or open{" "}
+                    <span className="font-medium text-ink">web.telegram.org</span> in Chrome and log
+                    in with your phone number.
                   </li>
                   <li>
-                    Or send the bot this message yourself:{" "}
+                    Click <span className="font-medium text-ink">Open Telegram</span> below. A new
+                    tab opens. Choose <span className="font-medium text-ink">Open in Web</span> (or
+                    open it in the Telegram app).
+                  </li>
+                  <li>
+                    In the OmniBuddy chat, press{" "}
+                    <span className="font-medium text-ink">Start</span>.
+                  </li>
+                  <li>
+                    If Start does not appear, send the bot this message yourself:{" "}
                     <code className="rounded bg-surface-2 px-1">/link {link.code}</code>
                   </li>
                   <li>This page updates by itself when you are connected.</li>
@@ -225,9 +236,28 @@ export default function Platforms() {
                     Cancel
                   </button>
                 </div>
+
+                <p className="text-xs leading-relaxed text-ink-soft">
+                  The Telegram page may show slightly different buttons. Choose the one that opens
+                  Telegram Web or your Telegram app, then press Start.
+                </p>
               </div>
             ) : (
-              <div className="mt-4 space-y-3">
+              <div className="mt-4 space-y-4">
+                <div className="flex items-start gap-3 rounded-xl bg-surface-2 p-4">
+                  <Info className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
+                  <div className="text-sm leading-relaxed text-ink-soft">
+                    <p className="font-semibold text-ink">Before you start</p>
+                    <p className="mt-1">
+                      First <span className="font-medium text-ink">log in to Telegram</span>: open
+                      the Telegram app, or open{" "}
+                      <span className="font-medium text-ink">web.telegram.org</span> in Chrome and
+                      log in. Then click Connect Telegram below, and OmniBuddy&apos;s Telegram chat
+                      will open with a <span className="font-medium text-ink">Start</span> button.
+                    </p>
+                  </div>
+                </div>
+
                 {expired && (
                   <p className="text-sm font-medium text-amber-500">
                     That code expired. Create a new one.
@@ -256,7 +286,7 @@ export default function Platforms() {
                 <p className="text-sm text-ink-soft">{platform.note}</p>
               </div>
             </div>
-            <span className="badge shrink-0">Not available yet</span>
+            <span className="badge shrink-0">Not available</span>
           </section>
         );
       })}

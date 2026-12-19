@@ -9,7 +9,7 @@ import {
 } from "../controllers/authController.js";
 import validate from "../middleware/validate.js";
 import { protect } from "../middleware/auth.js";
-import { authLimiter } from "../middleware/rateLimiters.js";
+import { authLimiter, loginLimiter } from "../middleware/rateLimiters.js";
 import {
   registerSchema,
   loginSchema,
@@ -20,7 +20,7 @@ import {
 const router = Router();
 
 router.post("/register", authLimiter, validate(registerSchema), register);
-router.post("/login", authLimiter, validate(loginSchema), login);
+router.post("/login", loginLimiter, validate(loginSchema), login);
 router.post("/logout", logout);
 router.get("/me", protect, getMe);
 router.post("/forgot-password", authLimiter, validate(forgotPasswordSchema), forgotPassword);

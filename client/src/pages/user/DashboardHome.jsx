@@ -1,6 +1,15 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Camera, Globe, MessageCircle, Send, ShieldCheck } from "lucide-react";
+import {
+  ArrowRight,
+  Camera,
+  Globe,
+  MessageCircle,
+  Send,
+  ShieldCheck,
+} from "lucide-react";
 import useAuth from "../../hooks/useAuth.js";
+import { listPlatforms } from "../../services/platformService.js";
 import { flatNavItems } from "../../utils/navigation.js";
 import { getFirstName } from "../../utils/user.js";
 
@@ -12,15 +21,114 @@ const quickPaths = [
 ];
 const quickActions = flatNavItems.filter((item) => quickPaths.includes(item.to));
 
-const channels = [
-  { icon: Globe, name: "Website", status: "You are here", active: true },
-  { icon: Send, name: "Telegram", status: "Phase 7" },
-  { icon: MessageCircle, name: "WhatsApp", status: "Phase 8" },
-  { icon: Camera, name: "Instagram", status: "Phase 9" },
-];
+const TONE_STYLES = {
+  success: "bg-emerald-500/10 text-emerald-500",
+  info: "bg-brand/10 text-brand",
+  warning: "bg-amber-500/10 text-amber-500",
+  muted: "bg-surface text-ink-soft",
+};
+
+// Works out what the Telegram row should say, from the real status on the server
+const describeTelegram = ({ loaded, failed, telegram }) => {
+  if (!loaded) {
+    return { label: "Checking...", tone: "muted", note: "" };
+  }
+  if (failed || !telegram) {
+    return {
+      label: "Check Platforms",
+      tone: "muted",
+      note: "Could not check Telegram right now. Open the Platforms page to connect it.",
+      actionLabel: "Open Platforms",
+    };
+  }
+  if (!telegram.available) {
+    return {
+      label: "Not set up",
+      tone: "warning",
+      note: "The server owner has not added a Telegram bot yet.",
+    };
+  }
+  if (telegram.status === "connected") {
+    return {
+      label: "Connected",
+      tone: "success",
+      note: telegram.botUsername
+        ? `Open @${telegram.botUsername} in Telegram and send a message.`
+        : "Open Telegram and send a message.",
+      actionLabel: "Manage",
+    };
+  }
+  if (telegram.status === "pending") {
+    return {
+      label: "Waiting for you",
+      tone: "info",
+      note: "Almost done: in Telegram, open the OmniBuddy chat and press Start.",
+      actionLabel: "Continue",
+    };
+  }
+  return {
+    label: "Available",
+    tone: "info",
+    note: "note: First log in to Telegram (in the app, or in Chrome at web.telegram.org). Then connect OmniBuddy's Telegram here and press Start.",
+    actionLabel: "Connect Telegram",
+  };
+};
+
+function ChannelRow({ icon: Icon, name, label, tone, note, actionLabel }) {
+  return (
+    <li className="rounded-xl bg-surface-2 px-4 py-3">
+      <div className="flex items-center justify-between gap-3">
+        <span className="flex items-center gap-3 text-sm font-medium text-ink">
+          <Icon className="h-4 w-4 shrink-0 text-brand" />
+          {name}
+        </span>
+        <span
+          className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${TONE_STYLES[tone]}`}
+        >
+          {label}
+        </span>
+      </div>
+
+      {note && <p className="mt-1.5 pl-7 text-xs leading-relaxed text-ink-soft">{note}</p>}
+
+      {actionLabel && (
+        <Link
+          to="/dashboard/platforms"
+          className="mt-2 ml-7 inline-flex items-center gap-1 text-sm font-medium text-brand hover:underline"
+        >
+          {actionLabel}
+          <ArrowRight className="h-4 w-4" />
+        </Link>
+      )}
+    </li>
+  );
+}
 
 export default function DashboardHome() {
   const { user } = useAuth();
+
+  const [telegram, setTelegram] = useState(null);
+  const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    listPlatforms()
+      .then((data) => {
+        if (!cancelled) setTelegram(data.platforms.find((item) => item.id === "telegram") || null);
+      })
+      .catch(() => {
+        if (!cancelled) setFailed(true);
+      })
+      .finally(() => {
+        if (!cancelled) setLoaded(true);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const joined = new Date(user.createdAt).toLocaleDateString(undefined, {
     year: "numeric",
@@ -34,6 +142,8 @@ export default function DashboardHome() {
     { label: "Account type", value: user.role === "admin" ? "Administrator" : "Standard user" },
     { label: "Member since", value: joined },
   ];
+
+  const telegramRow = describeTelegram({ loaded, failed, telegram });
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
@@ -84,27 +194,27 @@ export default function DashboardHome() {
         <section className="card p-5 sm:p-6">
           <h3 className="font-semibold text-ink">Channels</h3>
           <p className="mt-1 text-sm text-ink-soft">
-            Messaging platforms are connected in later phases. None are connected yet.
+            Chat with the same OmniBuddy from other apps. Connect an app first, then start
+            chatting.
           </p>
+
           <ul className="mt-4 space-y-3">
-            {channels.map(({ icon: Icon, name, status, active }) => (
-              <li
-                key={name}
-                className="flex items-center justify-between gap-3 rounded-xl bg-surface-2 px-4 py-3"
-              >
-                <span className="flex items-center gap-3 text-sm font-medium text-ink">
-                  <Icon className="h-4 w-4 text-brand" />
-                  {name}
-                </span>
-                <span
-                  className={`text-xs font-semibold ${
-                    active ? "text-emerald-500" : "text-ink-soft"
-                  }`}
-                >
-                  {status}
-                </span>
-              </li>
-            ))}
+            <ChannelRow icon={Globe} name="Website" label="You are here" tone="success" />
+            <ChannelRow icon={Send} name="Telegram" {...telegramRow} />
+            <ChannelRow
+              icon={MessageCircle}
+              name="WhatsApp"
+              label="Not available"
+              tone="muted"
+              note="WhatsApp's business rules do not allow general-purpose AI assistants like OmniBuddy."
+            />
+            <ChannelRow
+              icon={Camera}
+              name="Instagram"
+              label="Not available"
+              tone="muted"
+              note="Not built yet. It may be added in a later version."
+            />
           </ul>
         </section>
       </div>

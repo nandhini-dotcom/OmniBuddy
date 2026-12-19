@@ -3,9 +3,20 @@ import mongoose from "mongoose";
 import "./models/index.js"; // registers every model so collections and indexes get created
 import app from "./app.js";
 import { connectDB } from "./config/db.js";
+import { checkProduction } from "./config/productionChecks.js";
 import { startTelegram, stopTelegram } from "./integrations/telegram/telegramRunner.js";
 
 const startServer = async () => {
+    // In production, refuse to start with an unsafe or incomplete setup
+  if (env.isProduction) {
+    const { errors, warnings } = checkProduction();
+    warnings.forEach((item) => console.warn(`[production] Warning: ${item}`));
+    if (errors.length > 0) {
+      errors.forEach((item) => console.error(`[production] PROBLEM: ${item}`));
+      console.error("\nFix the problems above (see README.md), then start again.\n");
+      process.exit(1);
+    }
+  }
   try {
     await connectDB();
   } catch (error) {

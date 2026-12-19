@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="OmniBuddy AI - one AI assistant for web, WhatsApp, Instagram and Telegram"
+      content="OmniBuddy AI - one AI assistant for the web and Telegram: chat, translate, summarize documents and understand pictures in Tamil, English and more."
     />
     <meta name="theme-color" content="#6366f1" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -16,17 +16,7 @@
       rel="stylesheet"
     />
     <title>OmniBuddy AI</title>
-    <script>
-      // Applies the saved theme BEFORE React loads, so the page never flashes white.
-      (function () {
-        try {
-          var saved = localStorage.getItem("omnibuddy-theme");
-          var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-          var theme = saved || (prefersDark ? "dark" : "light");
-          if (theme === "dark") document.documentElement.classList.add("dark");
-        } catch (e) {}
-      })();
-    </script>
+    <script src="/theme-init.js"></script>
   </head>
   <body>
     <div id="root"></div>

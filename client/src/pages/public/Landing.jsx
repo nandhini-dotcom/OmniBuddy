@@ -3,14 +3,12 @@ import {
   ArrowRight,
   BellRing,
   Brain,
-  Camera,
   Check,
   FileText,
   Globe,
   Image as ImageIcon,
   Languages,
   Lock,
-  MessageCircle,
   MessageSquare,
   Plug,
   Send,
@@ -54,8 +52,6 @@ const features = [
 
 const channels = [
   { icon: Globe, name: "Website", note: "Web app" },
-  { icon: MessageCircle, name: "WhatsApp", note: "Cloud API" },
-  { icon: Camera, name: "Instagram", note: "Direct messages" },
   { icon: Send, name: "Telegram", note: "Bot API" },
 ];
 
@@ -68,7 +64,7 @@ const steps = [
   {
     icon: Plug,
     title: "Connect your channels",
-    text: "Link the messaging apps you want, when official access is available for your account.",
+    text: "Link Telegram when you want to chat from your phone.",
   },
   {
     icon: Sparkles,
@@ -140,10 +136,10 @@ export default function Landing() {
           <div className="animate-fade-up text-center lg:text-left">
             <span className="badge">
               <Sparkles className="h-3.5 w-3.5" />
-              One assistant, every platform
+              One assistant, many places
             </span>
             <h1 className="mt-5 text-4xl font-extrabold leading-tight tracking-tight text-ink sm:text-5xl lg:text-6xl">
-              Your AI buddy for the <span className="gradient-text">web, WhatsApp, Instagram</span>{" "}
+              Your AI buddy for the <span className="gradient-text">web</span>{" "}
               and Telegram
             </h1>
             <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-ink-soft sm:text-lg lg:mx-0">
@@ -198,8 +194,7 @@ export default function Landing() {
           ))}
         </div>
         <p className="mx-auto mt-4 max-w-2xl text-center text-xs leading-relaxed text-ink-soft">
-          Messaging connectors are added step by step. Each one needs official business access
-          from its platform.
+          Telegram is available now. Other platforms depend on their own rules for AI assistants.
         </p>
       </section>
 
