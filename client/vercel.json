@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "https://omnibuddy-server.vercel.app/api/$1" }
+  ]
+}
