@@ -1,0 +1,16 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+# The website is the Vite + React app in client/. Paths below are relative to it.
+# "npm ci" installs client/'s own packages (including Vite) before building, because
+# not every deploy installs them in this folder first.
+[build]
+  base = "client"
+  command = "npm ci && npm run build"
+  publish = "dist"
+
+# React Router handles page addresses in the browser, so opening or refreshing
+# a page such as /login has to load index.html.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
